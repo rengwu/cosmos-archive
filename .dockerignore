@@ -1,0 +1,8 @@
+*
+!*.js
+!package*.json
+!public/
+!public/**
+public/rfb.js*
+!test/
+!test/**

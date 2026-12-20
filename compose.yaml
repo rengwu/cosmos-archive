@@ -1,0 +1,17 @@
+services:
+  cosmos-archive:
+    build: .
+    init: true
+    restart: unless-stopped
+    shm_size: 1gb
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PORT:-4326}:3000"
+    volumes:
+      - "${DATA_ROOT:-./data}:/data"
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:4326}
+      ARCHIVE_PASSWORD: ${ARCHIVE_PASSWORD:-}
+      AUTH_MODE: ${AUTH_MODE:-password}
+      PROXY_SECRET: ${PROXY_SECRET:-}
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+      WEBHOOK_FORMAT: ${WEBHOOK_FORMAT:-discord}

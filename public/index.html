@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cosmos Archive</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Geist;src:url(assets/geist.ttf);font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f1f1f3,#0d0d0f);--panel:light-dark(#fff,#161619);--ink:light-dark(#19191c,#ededf0);--mut:light-dark(#62626a,#9b9ba4);--line:light-dark(#e4e4e8,#29292e);--fill:light-dark(#0000000d,#ffffff14);--ph:light-dark(#ededf0,#212125);--warn:light-dark(#8f5200,#f2b661);--warnbg:light-dark(#fdf3e1,#2a2114);--ok:light-dark(#2b9a5a,#4cc27d)}
+[data-theme=light]{color-scheme:light}[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{height:100dvh;overflow:hidden;display:grid;grid-template-columns:216px 1fr;background:var(--bg);color:var(--ink);font:400 13px/20px Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.locked #side,.locked #main{display:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:disabled,[aria-disabled=true]{opacity:.6;cursor:default}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg{width:16px;height:16px;stroke-width:1.75;flex:none;display:block}
+h1,h2{font-size:14px;font-weight:600;letter-spacing:-.01em}
+ul,ol{list-style:none;padding:0}
+.skip{position:fixed;top:-60px;left:12px;z-index:50;padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--panel)}
+.skip:focus{top:12px}
+#side{display:flex;flex-direction:column;padding:8px 0 8px 8px;min-height:0}
+.brand{display:flex;align-items:center;gap:8px;height:44px;padding:0 8px;font-weight:600;letter-spacing:-.01em}
+#nav{flex:1;overflow:auto;padding:4px;margin:0 -4px;min-height:0}
+.lab{padding:20px 8px 4px;color:var(--mut);font-size:12px}
+.nv{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 8px;border-radius:8px;text-align:left;color:var(--mut)}
+.nv b{font-weight:450;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv em{margin-left:auto;font-style:normal;font-size:12px;font-variant-numeric:tabular-nums}
+.lk svg,.cols svg,.chk svg{width:12px;height:12px}
+.nv:hover,.nv[aria-current]{background:var(--fill);color:var(--ink)}
+.nv[aria-current] b{font-weight:550}
+.stat{display:grid;grid-template-columns:16px 1fr;column-gap:8px;padding:8px;align-items:center;font-size:12px;line-height:16px}
+.stat i{width:8px;height:8px;border-radius:50%;background:var(--mut);justify-self:center}
+.stat .ok{background:var(--ok)}.stat .expired{background:var(--warn)}
+.stat span{grid-column:2;color:var(--mut);overflow-wrap:anywhere}
+#main{margin:8px;border-radius:12px;background:var(--panel);box-shadow:0 0 0 1px var(--line);overflow:auto;scrollbar-width:thin;position:relative;min-width:0}
+#main:focus{outline:0}
+#head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px 8px 16px;background:var(--panel)}
+.ttl{flex:1;min-width:0}
+.ttl h1,.ttl p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttl h1{line-height:18px}
+.ttl p{color:var(--mut);font-size:12px;line-height:16px;font-variant-numeric:tabular-nums}
+.srch{display:flex;align-items:center;gap:8px;width:224px;height:32px;padding:0 8px;border-radius:8px;background:var(--fill);color:var(--mut)}
+.srch:focus-within{outline:2px solid var(--ink)}
+.srch input{flex:1;min-width:0;border:0;background:none;outline:0;color:var(--ink)}
+.srch input::placeholder{color:var(--mut);opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);font-weight:500;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover,.ib:hover{background:var(--fill)}
+.btn svg{width:14px;height:14px}
+.pri{background:var(--ink);color:var(--panel);box-shadow:none}
+.pri:hover{background:var(--ink);opacity:.86}
+.ib{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;flex:none}
+.phone{display:none}
+#body{position:relative;padding:4px 12px 24px}
+.note{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:10px 10px 10px 14px;border-radius:8px;background:var(--fill)}
+.note p{flex:1}.note b{font-weight:550}.note span{color:var(--mut)}
+.note.w{background:var(--warnbg)}.note.w b{color:var(--warn)}.note.w span{color:var(--ink)}
+#grid{position:relative}
+#grid li{position:absolute;top:0;left:0}
+.tile{position:relative;display:block;width:100%;height:100%;padding:0;border-radius:8px;overflow:hidden;background:var(--ph)}
+.tile img{display:block;width:100%;height:100%;object-fit:cover}
+.tile span{position:absolute;inset:auto 0 0;padding:28px 10px 8px;background:linear-gradient(#0000,#000b);color:#fff;text-align:left;font-weight:500;opacity:0;transition:opacity .15s}
+.tile:hover span,.tile:focus-visible span{opacity:1}
+.ph{display:grid;place-items:center;width:100%;height:100%;color:var(--mut)}
+.tile .ph svg{width:24px;height:24px}
+.tile.txt{display:flex;flex-direction:column;gap:4px;padding:12px;text-align:left}
+.txt b,.txt p{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.txt b{font-weight:550;-webkit-line-clamp:2}.txt p{color:var(--mut);-webkit-line-clamp:7}
+.bdg{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:4px;height:22px;padding:0 6px;border-radius:6px;background:#0009;color:#fff;font:500 11px/1 Geist,system-ui,sans-serif}
+.bdg svg{width:12px;height:12px}
+@keyframes spin{to{transform:rotate(1turn)}}
+.spin svg{animation:spin 1s linear infinite}
+#setup,#gate{display:flex;justify-content:center;align-items:flex-start;padding:min(12vh,96px) 16px 16px}
+#setup{position:absolute;inset:0;z-index:2}
+#gate{position:fixed;inset:0;z-index:30;background:var(--bg)}
+.card{width:360px;max-width:100%;padding:24px;border-radius:12px;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 16px 48px #0000001f}
+.card h2,.web h2{font-size:18px;line-height:24px;letter-spacing:-.02em}
+.card p,.web p{margin-top:4px;color:var(--mut)}
+.card ol{margin:16px 0;border-top:1px solid var(--line)}
+.card li{display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid var(--line)}
+.card li svg{color:var(--mut)}
+.card .btn{width:100%;height:36px}
+.card small{display:block;margin-top:12px;text-align:center;font-size:12px;color:var(--mut)}
+.card .brand{height:auto;padding:0;margin-bottom:20px}
+.card input{display:block;width:100%;height:36px;margin:16px 0 12px;padding:0 10px;border:0;border-radius:8px;background:var(--fill)}
+.card input:focus{outline:2px solid var(--ink);outline-offset:0}
+.card .err{margin:-4px 0 12px;color:var(--warn)}
+.err:empty{display:none}
+.empty{padding:18vh 16px;text-align:center;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-weight:550}
+.empty div{display:flex;justify-content:center;gap:8px;margin-top:12px}
+#set{max-width:600px;margin:0 auto;padding:8px 4px}
+#set section{margin-bottom:28px}
+#set h2{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:16px;min-height:60px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row>div:first-child{flex:1}
+.row b{font-weight:500}.row p,.hint{color:var(--mut);font-size:12px;line-height:16px;font-variant-numeric:tabular-nums}
+.hint{padding:10px 0;border-bottom:1px solid var(--line)}
+.bts{display:flex;gap:8px}
+select{height:32px;padding:0 8px;border:0;border-radius:8px;background:var(--ph)}
+.chk label{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk span{flex:1;display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.chk em{font-style:normal;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chk i{color:var(--mut)}
+input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--ink)}
+.pill{padding:2px 8px;border-radius:6px;background:var(--fill);color:var(--mut);font-size:12px}
+.pill.on{color:var(--ok)}
+.tok{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tok code{flex:1 1 200px;height:32px;padding:0 10px;border-radius:8px;background:var(--fill);font:12px/32px ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:all}
+.seg{display:flex;padding:2px;border-radius:8px;background:var(--fill)}
+.seg button{height:28px;padding:0 10px;border-radius:6px;color:var(--mut)}
+.seg [aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line)}
+.log li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.log span{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+dialog{margin:auto;padding:0;border:0;border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 24px 80px #0006;overflow:hidden}
+dialog::backdrop{background:#000a}
+#item{width:min(980px,100vw - 48px);height:min(720px,100dvh - 48px);max-width:none;max-height:none}
+#item[open]{display:grid;grid-template-columns:minmax(0,1fr) 272px}
+.pic{display:flex;flex-direction:column;gap:12px;padding:24px;background:var(--bg);min-width:0;min-height:0}
+.pic>img,.pic>video{flex:1;width:100%;min-height:0;object-fit:contain}
+.ptx{margin:auto;max-width:560px;max-height:100%;overflow:auto;font-size:15px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
+.th{display:flex;gap:6px;padding:2px;overflow-x:auto;flex:none;justify-content:safe center}
+.th button{width:48px;height:48px;flex:none;border-radius:6px;overflow:hidden;background:var(--ph);opacity:.55}
+.th button:hover,.th [aria-pressed=true]{opacity:1}
+.th [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.th img{width:100%;height:100%;object-fit:cover}
+.meta{display:flex;flex-direction:column;gap:16px;padding:8px 16px 16px;overflow:auto}
+.ctl{display:flex;margin:0 -8px}.ctl :last-child{margin-left:auto}
+.meta h2{font-size:18px;line-height:24px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tx{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mut)}
+.meta dt{color:var(--mut);font-size:12px}.meta dd{margin:0 0 12px}
+.cols{display:flex;flex-wrap:wrap;gap:4px;padding-top:4px}
+.cols button{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;background:var(--fill)}
+.cols button:hover{box-shadow:inset 0 0 0 1px var(--mut)}
+.lnk a{display:flex;align-items:center;gap:6px;min-width:0;text-decoration:none}
+.lnk a:hover span{text-decoration:underline}
+.lnk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnk svg{width:12px;height:12px;color:var(--mut)}
+.meta .btn{margin-top:auto;flex:none}
+#browser{width:min(640px,100vw - 24px);max-width:none}
+#browser.wide{width:min(1280px,100vw - 24px);height:min(860px,100dvh - 24px);max-height:none}
+#browser.wide[open]{display:flex;flex-direction:column}
+.wide #web{flex:1;display:flex;min-height:0}
+#vnc{flex:1;min-width:0;background:#000}
+.top{display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 14px;border-bottom:1px solid var(--line);background:var(--bg);font-weight:500;flex:none}
+.top b{font-weight:inherit}
+.top span{flex:1;color:var(--mut);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.web{display:grid;place-content:center;justify-items:center;min-height:336px;padding:32px 24px;text-align:center}
+.web p{max-width:380px}
+.web>svg,.web>.spin{margin-bottom:16px;color:var(--mut)}
+.web div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+#ask{width:min(380px,100vw - 32px)}
+#ask form{padding:20px}
+#ask p{margin-top:4px;color:var(--mut)}
+#ask div{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+#toast{position:fixed;left:50%;bottom:24px;z-index:20;max-width:calc(100vw - 32px);padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--panel);font-weight:500;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:.2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#scrim{display:none}
+@media(max-width:760px){
+body{grid-template-columns:1fr}
+.phone{display:inline}.ib.phone{display:grid}.desk{display:none}
+#side{position:fixed;inset:0 auto 0 0;z-index:12;width:272px;padding:8px;background:var(--panel);transform:translateX(-100%);visibility:hidden;transition:.2s}
+.open #side{transform:none;visibility:visible}
+.open #scrim{display:block;position:fixed;inset:0;z-index:11;background:#0008}
+.nv{height:40px}
+#main{margin:0;border-radius:0;box-shadow:none}
+#head{flex-wrap:wrap;padding:8px 8px 8px 4px;gap:4px}
+.ib,.btn{min-width:40px;height:40px}
+.srch{order:9;width:auto;flex:1 0 100%;height:40px;margin-left:4px}
+.srch input,select,.card input{font-size:16px}
+#body{padding:4px 8px 24px}
+.note{flex-wrap:wrap}.note p{flex:1 1 200px}
+#item,#browser.wide{width:100vw;height:100dvh;border-radius:0}
+#item[open]{grid-template:minmax(0,1fr) auto/1fr}
+.pic{padding:12px}.meta{max-height:56dvh;gap:12px}
+.meta dl{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.meta dl .full{grid-column:1/-1}
+.cols button,.seg button{height:36px}
+.row{flex-wrap:wrap}.row>div:first-child{flex:1 1 180px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:3s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button class="skip" data-a="skip" data-v="">Skip to library</button>
+<div id="scrim"></div>
+<form id="gate" hidden><section class="card"><div class="brand"><span data-i="orbit"></span>Cosmos Archive</div><h2>Unlock your archive</h2><p>Use the archive password you set during installation.</p><input id="pw" type="password" autocomplete="current-password" aria-label="Archive password" placeholder="Archive password" required><p id="gerr" class="err" role="alert"></p><button class="btn pri">Unlock</button></section></form>
+<aside id="side" aria-label="Sidebar">
+<div class="brand"><span data-i="orbit"></span>Cosmos Archive</div>
+<nav id="nav" aria-label="Library"></nav>
+<div id="foot"></div>
+</aside>
+<main id="main" tabindex="-1">
+<header id="head">
+<button class="ib phone" id="menu" data-a="menu" data-v="" aria-label="Open navigation" aria-controls="side" data-i="menu"></button>
+<div class="ttl"><h1 id="h1"></h1><p id="sub"></p></div>
+<label class="srch" id="srch" hidden><span data-i="search"></span><input id="q" type="search" autocomplete="off" aria-label="Search saves"></label>
+<button class="btn" id="sync" data-a="sync" data-v="" aria-label="Sync now" hidden></button>
+</header>
+<div id="body">
+<div id="note" role="status"></div>
+<div id="setup" hidden></div>
+<ul id="grid" aria-label="Saves" hidden></ul>
+<div id="empty"></div>
+<div id="set"></div>
+</div>
+</main>
+<dialog id="item" aria-labelledby="it"></dialog>
+<dialog id="browser" aria-labelledby="bt"><div class="top"><i data-i="server"></i><b id="bt">Temporary browser</b><span id="bs"></span><button class="ib" data-a="close" data-v="" aria-label="Cancel sign-in" data-i="x"></button></div><div id="web"></div></dialog>
+<dialog id="ask" aria-labelledby="at"><form method="dialog"><h2 id="at"></h2><p id="ap"></p><div><button class="btn" value="">Cancel</button><button class="btn pri" value="ok" id="ak"></button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="assets/lucide.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),root=document.documentElement,body=document.body,main=$('#main'),item=$('#item'),B=$('#browser'),Q=$('#ask'),q=$('#q'),web=$('#web'),grid=$('#grid');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const names='images inbox folder lock search refresh-cw settings menu x chevron-left chevron-right server download orbit log-in play layers external-link monitor info'.split(' ');
+const box=document.createElement('div'),I={};
+box.hidden=true;box.innerHTML=names.map(n=>`<i data-lucide="${n}"></i>`).join('');body.append(box);
+try{lucide.createIcons({icons:lucide.icons})}catch(e){}
+names.forEach((n,i)=>I[n]=box.children[i].outerHTML.replace(/ data-lucide="[^"]*"/,'').replace('<svg','<svg aria-hidden="true"'));
+box.remove();
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=I[e.dataset.i]);
+
+const MIN=6e4,tiles=new Map(),phone=matchMedia('(max-width:760px)');
+let S=null,L=[],CM=new Map(),rev=null,got=false,view='all',cur=null,mi=0,err='',tok=null,timer,seq=0,pending=false,auto=false,rfb=null,vg=0,lost=0,sp=0,tq,theme='system';
+try{theme=localStorage.getItem('ca-theme')||theme}catch(e){}
+const applyTheme=()=>{theme==='system'?delete root.dataset.theme:root.dataset.theme=theme};
+const ok=()=>S.connected&&!S.expired,saves=n=>n+(n===1?' save':' saves');
+const ago=t=>{const m=Math.round((Date.now()-t)/MIN),d=Math.floor(m/1440);return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' hr ago':d+(d===1?' day ago':' days ago')};
+const stamp=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const day=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})};
+const src=(it,i,p)=>`/api/items/${encodeURIComponent(it.id)}/media/${i}${p?'?preview=1':''}`;
+const ext=u=>{try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x:null}catch(e){return null}};
+const sent=s=>{s=String(s||'').trim();return s&&!/[.!?]$/.test(s)?s+'.':s};
+const nm=it=>it.title.trim()||it.text.trim().split('\n')[0].slice(0,90)||'Untitled';
+const col=id=>CM.get(id),cname=id=>col(id)?.name||id;
+const title=()=>view==='all'?'All saves':view==='unfiled'?'Unfiled':cname(view.slice(2))||'Collection';
+const status=()=>S.busy==='sync'?'Syncing':S.busy==='login'?'Signing in':S.expired?'Session expired':S.connected?'Cosmos connected':'Not connected';
+const msg=()=>esc(S.message||(S.busy==='login'?'Waiting for sign-in':'Checking Cosmos'));
+const bt=(a,v,h,c='btn',x='')=>`<button class="${c}" data-a="${a}" data-v="${esc(v)}" ${x}>${h}</button>`;
+const note=(t,s,x,w)=>`<div class="note${w?' w':''}"><p><b>${t}</b> <span>${s}</span></p>${x}</div>`;
+const errN=()=>note('Cosmos Archive is not responding.',esc(err),bt('reload','','Retry'),1);
+const hay=it=>[it.title,it.text,it.link,it.id,...it.media.map(m=>m.alt),...it.collections.map(cname),it.collections.length?'':'unfiled'].join(' ').toLowerCase();
+function list(){
+const w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+return L.filter(it=>(view==='all'||(view==='unfiled'?!it.collections.length:it.collections.includes(view.slice(2))))&&(!w.length||(h=>w.every(x=>h.includes(x)))(hay(it))));
+}
+function put(el,h){
+if(el._h===h)return;
+const f=document.activeElement,k=el.contains(f)&&f.dataset?.a;
+el._h=h;el.innerHTML=h;
+if(k)el.querySelector(`[data-a="${CSS.escape(k)}"][data-v="${CSS.escape(f.dataset.v??'')}"]`)?.focus();
+}
+
+async function api(p,b){
+const o={credentials:'same-origin',headers:{Accept:'application/json'}};
+if(b){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(b)}
+let r,j=null;
+try{r=await fetch(p,o)}catch(e){throw Error('Check your connection and try again.')}
+try{j=await r.json()}catch(e){}
+if(!r.ok){const x=Error(typeof j?.error==='string'&&j.error?j.error:`Request failed (${r.status})`);x.status=r.status;throw x}
+return j||{};
+}
+async function act(p,b={}){try{return await api(p,b)}catch(e){e.status===401?lock():say(e.message);return null}}
+async function load(){
+clearTimeout(timer);const me=++seq;
+try{const s=await api('/api/state');if(me!==seq)return;err='';apply(s)}
+catch(e){if(me!==seq)return;if(e.status===401)return lock();err=e.message;render()}
+timer=setTimeout(load,S?.busy?2e3:err?1e4:3e4);
+}
+function apply(s){
+const was=S?.busy;
+for(const k of['collections','excluded','logs'])if(!Array.isArray(s[k]))s[k]=[];
+S=s;CM=new Map(s.collections.map(c=>[c.id,c]));
+if(body.classList.contains('locked')){body.classList.remove('locked');$('#gate').hidden=true;main.focus()}
+if(s.revision!==rev)lib(s.revision);
+if(B.open&&!pending&&s.busy!=='login'){auto=true;B.close();say(s.busy==='sync'?'Signed in. Syncing your saves':ok()?'Signed in':sent(s.message)||'Sign-in did not finish')}
+else if(was==='sync'&&!s.busy)say(s.last&&s.last>=(s.attempt||0)?s.message||'Sync complete':'The sync did not finish');
+render(1);
+}
+async function lib(r){
+rev=r;
+try{
+const j=await api('/api/library');if(rev!==r)return;
+L=(Array.isArray(j.items)?j.items:[]).map(x=>{const it={id:String(x.id),title:String(x.title||''),text:String(x.text||''),url:String(x.url||''),link:String(x.link||''),savedAt:x.savedAt,collections:Array.isArray(x.collections)?x.collections.map(String):[],media:Array.isArray(x.media)?x.media.filter(m=>m&&typeof m==='object'):[]};it.k=JSON.stringify([it.title,it.text,it.media]);return it});
+L.sort((a,b)=>(Date.parse(b.savedAt)||0)-(Date.parse(a.savedAt)||0));
+const keep=new Set(L.map(x=>x.id));for(const id of[...tiles.keys()])if(!keep.has(id))tiles.delete(id);
+got=true;grid._k=grid._l=null;render();
+if(item.open)L.some(x=>x.id===cur)?show(cur):item.close();
+}catch(e){if(rev===r)rev=null;e.status===401?lock():say(e.message)}
+}
+
+function render(poll){
+if(B.open)webRender();
+if(!S){put($('#note'),err?errN():'');return}
+const V=view,set=V==='settings',b=S.busy,o=ok(),fresh=!S.connected&&!S.expired&&!S.last&&!L.length,Ls=set?[]:list(),cnt=new Map(),cs=S.collections.filter(c=>!S.excluded.includes(c.id));
+let u=0;for(const it of L){if(!it.collections.length)u++;for(const c of it.collections)cnt.set(c,(cnt.get(c)||0)+1)}
+const nv=(v,i,t,k,l)=>bt('go',v,`${I[i]}<b>${esc(t)}</b>${l?`<span class="lk" title="Private">${I.lock}</span>`:''}${k==null?'':`<em>${k}</em>`}`,'nv',(V===v?'aria-current="page"':'')+(l?` aria-label="${esc(t)}, private, ${saves(k)}"`:''));
+put($('#nav'),nv('all','images','All saves',L.length)+(fresh?'<p class="lab">Collections appear after your first sync.</p>':nv('unfiled','inbox','Unfiled',u)+(cs.length?'<p class="lab">Collections</p>'+cs.map(c=>nv('c:'+c.id,'folder',c.name||'Untitled',cnt.get(c.id)||0,c.private)).join(''):'')));
+put($('#foot'),`<div class="stat"><i class="${o?'ok':S.expired?'expired':''}"></i>${status()}<span>${b?msg():S.last?'Synced '+ago(S.last):'No syncs yet'}</span></div>`+nv('settings','settings','Settings'));
+$('#h1').textContent=set?'Settings':fresh?'Welcome':title();
+put($('#sub'),set?'':b==='sync'?msg():fresh?'Your archive is empty':saves(Ls.length)+(V.startsWith('c:')&&col(V.slice(2))?.private?' · Private':'')+(S.last?`<span class="phone"> · Synced ${ago(S.last)}</span>`:''));
+$('#sub').hidden=set;
+$('#srch').hidden=set||fresh;q.placeholder=V==='all'?'Search saves':'Search '+title();
+const sy=$('#sync');sy.hidden=set||!o;sy.setAttribute('aria-disabled',!!b);
+put(sy,`<span class="${b==='sync'?'spin':''}">${I['refresh-cw']}</span><span class="desk">${b==='sync'?'Syncing':'Sync now'}</span>`);
+const kept=L.length===1?'Your save is still here. ':L.length?`All ${L.length} saves are still here. `:'',fail=!b&&S.attempt&&(!S.last||S.attempt>S.last);
+put($('#note'),err?errN():set?'':b==='login'&&!B.open&&!fresh?note('Cosmos sign-in is open.','Finish signing in to bring in your saves.',bt('cancel','','Cancel')+bt('connect','','Continue sign-in','btn pri')):S.expired?note('Your Cosmos session expired.',kept+'Reconnect to bring in anything new.',bt('connect','','Reconnect','btn pri'),1):!S.connected&&!fresh?note('Cosmos is not connected.',kept+'Connect to bring in anything new.',bt('connect','','Connect','btn pri')):fail&&o?note('The last sync did not finish.',esc(sent(S.message))+' '+kept,bt('sync','','Try again'),1):'');
+const su=$('#setup');su.hidden=!fresh||set;
+put(su,fresh&&!set?`<section class="card"><h2>Connect Cosmos</h2><p>Sign in once and your saves sync here, including private and unfiled ones.</p><ol>${[S.remote?['server','Open a temporary browser on your server']:['monitor','A Chromium window opens on this computer'],['log-in','Sign in to Cosmos there'],['images','Watch your library arrive']].map(([i,t])=>`<li>${I[i]}${t}</li>`).join('')}</ol>${bt('connect','',b==='login'?'Continue sign-in':S.remote?'Open temporary browser':'Open sign-in window','btn pri')}<small>Cosmos Archive saves your session on this device.</small></section>`:'');
+if(!(poll&&set&&document.activeElement?.tagName==='SELECT'))put($('#set'),set?settings():'');
+const key=Ls.map(i=>i.id).join(),f=document.activeElement,fv=grid.contains(f)&&f.dataset.v;
+grid.hidden=!Ls.length;
+if(grid._k!==key){grid._k=key;grid.replaceChildren(...Ls.map(tile));if(fv)tiles.get(fv)?.firstChild.focus({preventScroll:true})}
+lay();
+const w=q.value.trim();
+put($('#empty'),set||Ls.length||fresh||!got?'':w?`<div class="empty"><b>No saves match “${esc(w)}”</b>Try a title, text or collection.<div>${bt('clear','','Clear search')}${V!=='all'?bt('everywhere','','Search all saves'):''}</div></div>`:b==='sync'&&!L.length?'<div class="empty"><b>Sync in progress</b>Your saves appear here as soon as they are archived.</div>':'<div class="empty"><b>No saves here yet</b>New ones arrive with the next sync.</div>');
+}
+const thumb=(it,i)=>{const m=it.media[i];return m.type==='video'&&!m.preview?`<i class="ph">${I.play}</i>`:`<img src="${src(it,i,m.preview)}" alt="" loading="lazy" decoding="async">`};
+function tile(it){
+let li=tiles.get(it.id);if(li&&li.k===it.k)return li;
+const M=it.media,m=M[0],n=M.length,t=esc(nm(it)),v=m?.type==='video',r=m&&m.width>0&&m.height>0?m.height/m.width:.75;
+li=document.createElement('li');li.k=it.k;li.r=Math.min(2.2,Math.max(.4,r));
+li.innerHTML=`<button class="tile${m?'':' txt'}" data-a="open" data-v="${esc(it.id)}" aria-label="${t}${v?', video':''}${n>1?`, ${n} attachments`:''}">${m?thumb(it,0)+`<span>${t}</span>`:`<b>${t}</b><p>${esc(it.text.slice(0,400))}</p>`}${v||n>1?`<i class="bdg">${v?I.play:''}${n>1?I.layers+n:''}</i>`:''}</button>`;
+tiles.set(it.id,li);return li;
+}
+function lay(){
+const W=grid.clientWidth,sig=W+'|'+grid._k;if(!W||grid._l===sig)return;grid._l=sig;
+const gap=innerWidth<=760?8:12,n=Math.max(2,Math.round(W/232)),w=(W-gap*(n-1))/n,h=Array(n).fill(0);
+for(const li of grid.children){const i=h.indexOf(Math.min(...h)),t=w*li.r;li.style.cssText=`width:${w}px;height:${t}px;transform:translate(${i*(w+gap)}px,${h[i]}px)`;h[i]+=t+gap}
+grid.style.height=Math.max(...h)+'px';
+}
+function settings(){
+const b=S.busy,o=ok(),row=(t,d,c='')=>`<div class="row"><div><b>${t}</b>${d?`<p>${d}</p>`:''}</div>${c}</div>`,lg=[...S.logs].sort((x,y)=>y.at-x.at).slice(0,8);
+return`<section><h2>Cosmos</h2>${row(status(),b?msg():S.last?'Last successful sync '+stamp(S.last):'No syncs yet',o?bt('sync','','Sync now','btn',`aria-disabled="${!!b}"`):bt('connect','',b==='login'?'Continue sign-in':S.last||S.expired?'Reconnect':'Connect Cosmos','btn pri'))}${row('Automatic sync',+S.hours?(o?'Runs in the background':'Paused until Cosmos is connected'):'Only when you press Sync now',`<select data-a="hours" data-v="" aria-label="Automatic sync">${[[0,'Off'],[1,'Every hour'],[6,'Every 6 hours'],[12,'Every 12 hours'],[24,'Every day']].map(([v,t])=>`<option value="${v}"${+S.hours===v?' selected':''}>${t}</option>`).join('')}</select>`)}${row('Webhook','Turned on or off in the server environment',`<span class="pill${S.webhook?' on':''}">${S.webhook?'Enabled':'Disabled'}</span>`)}</section>
+<section><h2>Collections</h2><p class="hint">${S.collections.length?'Unchecked collections are skipped. Saves that are also in a checked collection stay in your archive. Changes take effect on the next sync.':'Collections appear after your first sync.'}</p><ul class="chk">${S.collections.map(c=>`<li><label><input type="checkbox" data-a="ex" data-v="${esc(c.id)}"${S.excluded.includes(c.id)?'':' checked'}><span>${esc(c.name||'Untitled')}${c.private?`<i title="Private">${I.lock}</i>`:''}</span><em>${saves(c.count|0)}</em></label></li>`).join('')}</ul></section>
+<section><h2>Hyperboard</h2>${row('Read-only token',tok?'Copy it now. It will not be shown again.':S.token?'Active. It lets Hyperboard browse this library but cannot change or delete anything.':'Paste it into Hyperboard to browse this library there. It cannot change or delete anything.',S.token?`<div class="bts">${bt('mk','','Replace')}${bt('revoke','','Revoke')}</div>`:bt('mk','','Create token'))}${tok?`<div class="tok"><code id="tok">${esc(tok)}</code>${bt('copy','','Copy','btn pri')}${bt('done','','Done')}</div>`:''}</section>
+${S.auth==='password'?`<section><h2>Archive</h2>${row('Archive password','Signed in on this browser',bt('logout','','Sign out'))}</section>`:''}
+<section><h2>Appearance</h2>${row('Theme','',`<div class="seg" role="group" aria-label="Theme">${['system','light','dark'].map(t=>bt('theme',t,t[0].toUpperCase()+t.slice(1),'',`aria-pressed="${theme===t}"`)).join('')}</div>`)}</section>
+${lg.length?`<section><h2>Activity</h2><ul class="log">${lg.map(l=>`<li>${esc(l.message)}<span>${stamp(l.at)}</span></li>`).join('')}</ul></section>`:''}`;
+}
+
+function show(id,k){
+const it=L.find(x=>x.id===id);if(!it)return;
+if(cur!==id)mi=0;cur=id;if(k!=null)mi=+k;
+const M=it.media,n=M.length;mi=Math.max(0,Math.min(mi,n-1));
+const m=M[mi],t=esc(nm(it)),alt=esc(m?.alt||nm(it)),cu=ext(it.url),lk=ext(it.link),a=(u,h)=>`<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${I['external-link']}<span>${h}</span></a>`;
+put(item,`<div class="pic">${!m?`<div class="ptx">${esc(it.text)||'No attachments'}</div>`:m.type==='video'?`<video src="${src(it,mi)}" controls playsinline preload="metadata"${m.preview?` poster="${src(it,mi,1)}"`:''} aria-label="${alt}"></video>`:`<img src="${src(it,mi)}" alt="${alt}">`}${n>1?`<div class="th" role="group" aria-label="Attachments">${M.map((x,i)=>bt('att',i,thumb(it,i),'',`aria-label="Attachment ${i+1} of ${n}${x.type==='video'?', video':''}" aria-pressed="${i===mi}"`)).join('')}</div>`:''}</div><div class="meta"><div class="ctl">${bt('step',-1,I['chevron-left'],'ib','aria-label="Previous save"')}${bt('step',1,I['chevron-right'],'ib','aria-label="Next save"')}${bt('close','',I.x,'ib','aria-label="Close" autofocus')}</div><h2 id="it">${t}</h2>${m&&it.text.trim()?`<p class="tx">${esc(it.text)}</p>`:''}<dl><div><dt>Archived</dt><dd>${esc(day(it.savedAt))||'Unknown'}</dd></div>${m?`<div><dt>${n>1?`Attachment ${mi+1} of ${n}`:'Original'}</dt><dd>${m.type==='video'?'Video':'Image'}${m.width>0&&m.height>0?` · ${m.width|0} × ${m.height|0}`:''}</dd></div>`:''}<div class="full"><dt>Collections</dt><dd class="cols">${it.collections.length?it.collections.map(c=>{const x=col(c);return bt('go','c:'+c,(x?.private?I.lock:'')+esc(x?.name||c),'',x?.private?`aria-label="${esc(x.name)}, private"`:'')}).join(''):bt('go','unfiled','Unfiled','')}</dd></div>${cu||lk?`<div class="full"><dt>Links</dt><dd class="lnk">${cu?a(cu,'Open in Cosmos'):''}${lk?a(lk,esc(lk.host)):''}</dd></div>`:''}</dl>${m?`<a class="btn" href="${src(it,mi)}" download>${I.download}Download original</a>`:''}</div>`);
+if(!item.open)item.showModal();
+}
+item.addEventListener('close',()=>{put(item,'');const b=tiles.get(cur)?.firstChild;if(b?.isConnected)b.focus()});
+item.addEventListener('click',e=>{if(e.target===item)item.close()});
+
+function stopVnc(){vg++;const r=rfb;rfb=null;try{r.disconnect()}catch(e){}}
+async function startVnc(){
+const el=$('#vnc');if(rfb||!el)return;
+const g=++vg;rfb=1;
+try{
+const{default:RFB}=await import('/rfb.js');if(g!==vg)return;
+const r=new RFB(el,(location.protocol==='https:'?'wss://':'ws://')+location.host+'/browser');
+r.scaleViewport=true;r.resizeSession=false;
+r.addEventListener('disconnect',()=>{if(g!==vg)return;rfb=null;lost=1;webRender();load()});
+rfb=r;r.focus();
+}catch(e){if(g===vg){rfb=null;lost=2;webRender()}}
+}
+function webRender(){
+const s=S||{},lg=s.busy==='login'&&!pending,v=lost&&lg?'lost':lg&&s.remote&&s.ready?'vnc':lg&&!s.remote?'local':'boot';
+if(v!=='vnc'&&rfb)stopVnc();
+B.classList.toggle('wide',v==='vnc');
+$('#bs').textContent=v==='vnc'?'Sign in to Cosmos below':s.remote?'Runs on your server':'Opens on this computer';
+const w=(i,h,p,x='')=>`<div class="web" aria-live="polite">${i}<h2>${h}</h2><p>${p}</p><div>${bt('close','','Cancel')}${x}</div></div>`;
+put(web,v==='vnc'?'<div id="vnc"></div>':v==='lost'?w(I.info,lost>1?'The sign-in view did not load':'The sign-in view disconnected','Sign-in is still open on your server.',bt('retry','','Try again','btn pri')):v==='local'?w(I.monitor,'Continue in the Chromium window','A new Chromium window opened on this computer. Sign in to Cosmos there and this dialog closes on its own. Cosmos Archive saves your session on this device.'):w(`<span class="spin">${I['refresh-cw']}</span>`,'Starting the browser',s.remote?'It runs on your server and closes itself after sign-in.':'A Chromium window opens on this computer.'));
+if(v==='vnc')startVnc();
+}
+B.addEventListener('close',()=>{stopVnc();lost=0;B.classList.remove('wide');web._h=null;web.innerHTML='';if(!auto){act('/api/cancel').then(()=>S&&load());say('Sign-in cancelled')}auto=false;pending=false});
+
+function ask(t,p,k){
+$('#at').textContent=t;$('#ap').textContent=p;$('#ak').textContent=k;Q.returnValue='';Q.showModal();
+return new Promise(r=>Q.addEventListener('close',()=>r(Q.returnValue==='ok'),{once:true}));
+}
+async function save(p,m){
+const o={hours:S.hours,excluded:S.excluded};seq++;clearTimeout(timer);Object.assign(S,p);render();
+if(await act('/api/settings',{hours:S.hours,excluded:S.excluded}))say(m);else if(S){Object.assign(S,o);render()}
+if(S)load();
+}
+function drawer(on){
+const was=body.classList.contains('open');
+body.classList.toggle('open',on);
+$('#side').inert=phone.matches&&!on;main.inert=phone.matches&&on;
+$('#menu').setAttribute('aria-expanded',on);
+if(on)$('#nav button')?.focus();else if(was&&phone.matches)$('#menu').focus();
+}
+function say(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tq);tq=setTimeout(()=>t.classList.remove('on'),3600)}
+function lock(){
+clearTimeout(timer);seq++;S=null;L=[];rev=null;got=false;tok=null;err='';tiles.clear();grid.replaceChildren();grid._k=grid._l=null;
+if(B.open){auto=true;B.close()}
+if(item.open)item.close();if(Q.open)Q.close();
+drawer(false);body.classList.add('locked');$('#gate').hidden=false;$('#pw').focus();
+}
+
+const A={
+go(v){if(item.open)item.close();view=v;tok=null;q.value='';render();main.scrollTop=0;drawer(false)},
+open(v){show(v)},
+att(v){show(cur,v)},
+step(d){const Ls=list();if(Ls.length)show(Ls[(Ls.findIndex(p=>p.id===cur)+ +d+Ls.length)%Ls.length].id)},
+close(v,el){el.closest('dialog').close()},
+menu(){drawer(true)},skip(){main.focus()},
+clear(){q.value='';render();q.focus()},
+everywhere(){view='all';render();q.focus()},
+reload(){load()},
+retry(){lost=0;webRender()},
+theme(v){theme=v;try{localStorage.setItem('ca-theme',v)}catch(e){}applyTheme();render()},
+async sync(){if(!S||S.busy||!ok()||sp)return;sp=1;await act('/api/sync');sp=0;if(S)load()},
+async cancel(){await act('/api/cancel');if(S)load()},
+async connect(){
+if(B.open||!S)return;
+drawer(false);auto=false;lost=0;pending=S.busy!=='login';
+webRender();B.showModal();
+if(pending){const r=await act('/api/connect');if(!B.open){if(r)act('/api/cancel');return}pending=false;if(!r){auto=true;B.close();return}}
+load();
+},
+async mk(){
+const re=S.token;
+if(!await ask(re?'Replace the token?':'Create a read-only token?',re?'The current token stops working right away. Paste the new one into Hyperboard.':'Anyone with the token can browse this archive. It is shown only once.',re?'Replace':'Create'))return;
+const r=await act('/api/token',{revoke:false});if(!r||!S)return;
+tok=typeof r.token==='string'?r.token:null;S.token=true;render();$('[data-a=copy]')?.focus();say(re?'New token ready. The old one no longer works.':'Token ready to copy');load();
+},
+async revoke(){
+if(!await ask('Revoke the token?','Hyperboard loses access until you create a new token.','Revoke'))return;
+if(await act('/api/token',{revoke:true})&&S){tok=null;S.token=false;render();say('Token revoked');load()}
+},
+async copy(){
+try{await navigator.clipboard.writeText(tok);tok=null;render();$('[data-a=mk]')?.focus();say('Token copied. It will not be shown again.')}
+catch(e){getSelection().selectAllChildren($('#tok'));say('Select the token and copy it with your keyboard')}
+},
+done(){tok=null;render();$('[data-a=mk]')?.focus()},
+async logout(){if(await act('/api/logout'))lock()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)A[b.dataset.a]?.(b.dataset.v,b)});
+document.addEventListener('change',e=>{
+const t=e.target,a=t.dataset?.a;if(!S)return;
+if(a==='hours')save({hours:+t.value},'Automatic sync updated');
+else if(a==='ex'){const x=S.excluded.filter(v=>v!==t.dataset.v);if(!t.checked)x.push(t.dataset.v);save({excluded:x},'Saved. Takes effect on the next sync')}
+});
+$('#gate').addEventListener('submit',async e=>{
+e.preventDefault();const pw=$('#pw'),b=$('#gate button'),g=$('#gerr');g.textContent='';b.disabled=true;
+try{await api('/api/login',{password:pw.value});pw.value='';await load()}
+catch(x){g.textContent=x.status===401?'That password did not work':x.message;pw.select()}
+b.disabled=false;
+});
+q.addEventListener('input',()=>render());
+document.addEventListener('keydown',e=>{
+const t=e.target;
+if(item.open&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!/VIDEO|INPUT/.test(t.tagName)){e.preventDefault();A.step(e.key==='ArrowLeft'?-1:1)}
+else if(e.key==='Escape'&&body.classList.contains('open'))drawer(false);
+else if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&S&&!document.querySelector('dialog[open]')&&!$('#srch').hidden&&!/INPUT|SELECT|TEXTAREA/.test(t.tagName)){e.preventDefault();q.focus()}
+});
+phone.addEventListener('change',()=>drawer(false));
+$('#scrim').addEventListener('click',()=>drawer(false));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)load()});
+new ResizeObserver(()=>lay()).observe(main);
+applyTheme();drawer(false);load();
+</script>
+</body>
+</html>
