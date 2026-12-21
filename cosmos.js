@@ -51,6 +51,7 @@ async function go(page, url) {
 export async function traverse(page, field, open, expected, allowEmpty = false, inspect = () => {}) {
   const pages = []
   let failure,
+    missingBody = false,
     chain = Promise.resolve()
   const listen = (r) => {
     if (
@@ -58,16 +59,42 @@ export async function traverse(page, field, open, expected, allowEmpty = false, 
       !['fetch', 'xhr'].includes(r.request().resourceType())
     )
       return
+    // Start reading immediately. Chromium can discard responses during navigation.
+    // Process the results in arrival order, even when a later body resolves first.
+    const result = r.ok()
+      ? r.json().then(
+          (body) => ({ body }),
+          (error) => ({ error }),
+        )
+      : null
     chain = chain
       .then(async () => {
         if (r.status() === 401) throw expired()
         check(r.ok(), 'Cosmos request failed')
-        const body = await r.json()
+        const { body, error } = await result
+        if (error) {
+          if (!error.message.includes('Network.getResponseBody')) throw error
+          missingBody = true
+          return
+        }
         for (const part of [].concat(body)) {
           if (part?.errors?.length) throw new Error('Cosmos response contained errors')
           const data = part?.data
           if (data) inspect(data)
-          if (data && Object.hasOwn(data, field)) pages.push(data[field])
+          if (!data || !Object.hasOwn(data, field)) continue
+          const list = data[field]
+          // The account menu issues a count-only query under the same field as
+          // the library. It may finish after navigation, before the first page.
+          if (
+            list?.meta &&
+            !Object.hasOwn(list, 'items') &&
+            !Object.hasOwn(list.meta, 'nextPageCursor')
+          ) {
+            const count = list.meta.count
+            check(Number.isSafeInteger(count) && count >= 0, 'Invalid Cosmos count')
+            check(expected == null || expected === count, 'Cosmos count changed')
+            expected = count
+          } else pages.push(list)
         }
       })
       .catch((e) => {
@@ -88,6 +115,12 @@ export async function traverse(page, field, open, expected, allowEmpty = false, 
         await wait(250)
         await chain
         if (failure) throw failure
+        // A discarded response may be unrelated, but we can only proceed if the
+        // requested list independently proves its total and reaches its end.
+        check(
+          !missingBody || expected != null || pages.some((p) => p?.meta?.count != null),
+          'Could not verify the full Cosmos list',
+        )
         return complete(pages, expected, allowEmpty)
       }
       stalled = last === pages.length ? stalled + 1 : 0
