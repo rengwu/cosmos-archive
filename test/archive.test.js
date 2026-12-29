@@ -53,6 +53,22 @@ test('pagination verifies counts, end markers, empty proof, unique IDs and conti
     assert.throws(() => complete(bad))
   assert.equal(complete([page([], 0)], 0, true).size, 0)
 })
+test('captions accept text objects and strings, replace a stored bad value and otherwise use the title', async (t) => {
+  const s = store(t)
+  const save = async (generatedCaption) => {
+    const shot = snapshot(['1'])
+    Object.assign(shot.library.get('1').element, { title: 'Old radio', generatedCaption })
+    await archive(s, shot, media)
+    return s.item('1')
+  }
+  assert.equal((await save('[object Object]')).text, '[object Object]')
+  const structured = await save({ text: 'A <n>radio</n>.', __typename: 'Caption' })
+  assert.deepEqual([structured.text, structured.media[0].alt], ['A radio.', 'A radio.'])
+  const fixed = await save({ other: 'unknown shape' })
+  assert.deepEqual([fixed.title, fixed.text, fixed.media[0].alt], ['Old radio', '', 'Old radio'])
+  const plain = await save('A radio on a desk.')
+  assert.deepEqual([plain.text, plain.media[0].alt], ['A radio on a desk.', 'A radio on a desk.'])
+})
 test('excluded-only removed, included wins, unfiled stays, collaborators absent, idempotent feed', async (t) => {
   const s = store(t)
   await archive(s, snapshot(), media)

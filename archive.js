@@ -158,7 +158,9 @@ export async function archive(s, snapshot, saveMedia = cache) {
     const selected = all.filter((c) => !excluded.has(c.id)).sort((a, b) => a.id.localeCompare(b.id))
     if (all.length && !selected.length) continue
     const old = s.item(id)
-    const caption = String(e.generatedCaption || '')
+    // Cosmos sends { text } with names wrapped in <n> tags. Older responses used a plain string.
+    const generated = e.generatedCaption?.text ?? e.generatedCaption
+    const caption = typeof generated === 'string' ? generated.replace(/<\/?n>/g, '') : ''
     const title = String(
       e.title || e.source?.title || caption.split(/(?<=\.)\s/)[0] || 'Cosmos save ' + id,
     ).slice(0, 150)
