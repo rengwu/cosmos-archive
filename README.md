@@ -1,5 +1,7 @@
 # Cosmos Archive
 
+A self-hosted, read-only copy of your Cosmos saves, with an optional feed for [Hyperboard](https://github.com/rengwu/hyperboard).
+
 One Cosmos account per installation. The service runs a dedicated Chromium profile, reads the signed-in **All elements** list and collection pages, stores metadata in SQLite and keeps the original files Cosmos serves alongside JPEG previews. It never writes back to Cosmos. This is an experimental browser integration. Site changes can interrupt sync.
 
 ## Run locally
@@ -7,6 +9,8 @@ One Cosmos account per installation. The service runs a dedicated Chromium profi
 Use Node 24 or later and a desktop session for the initial sign-in.
 
 ```sh
+git clone https://github.com/rengwu/cosmos-archive.git
+cd cosmos-archive
 npm ci
 npm run build
 PLAYWRIGHT_SKIP_BROWSER_GC=1 ./node_modules/.bin/playwright install --no-shell chromium
@@ -57,4 +61,4 @@ Bearer access covers the entire included archive, including private collections.
 
 ## Checks
 
-Run `npm test` for the store, scheduler and HTTP checks. Run `npm run test:browser` to exercise the signed-in page reader against a local synthetic site. Run `node --test test/cosmos.js` in a sibling Hyperboard checkout with its Playwright Chromium installed for the cross-service test. The tests use synthetic libraries and temporary storage. A live account and actual Unraid volume require separate validation.
+Run `npm test` for the store, scheduler and HTTP checks. Run `npm run test:browser` to exercise the signed-in page reader against a local synthetic site and `npm run test:ui` for the archive’s own pages. Run `npm run test:cosmos` in a sibling Hyperboard checkout with its Playwright Chromium installed for the cross-service test. The tests use synthetic libraries and temporary storage. A live account and actual Unraid volume require separate validation.
